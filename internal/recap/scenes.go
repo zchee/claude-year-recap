@@ -296,7 +296,9 @@ func drawRidge(st *Stats) func(*canvas, float64) {
 func (c *canvas) ridge(week []float64, most, t, depth float64, front bool) {
 	h := float64(c.h)
 	for x := range c.w {
-		p := float64(x) / float64(c.w-1) * float64(len(week)-1)
+		// A canvas one cell wide would divide zero by zero, and the integer
+		// that comes of that differs between processors.
+		p := float64(x) / float64(max(c.w-1, 1)) * float64(len(week)-1)
 		if !front {
 			p = math.Mod(p*(1-0.35*depth)+17*depth+t*0.15*(1-depth), float64(len(week)-1))
 		}
