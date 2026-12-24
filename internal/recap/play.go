@@ -160,6 +160,12 @@ func play(ctx context.Context, in, out *os.File, st *Stats, lang string, muted b
 	if cols < minCols || rows < minRows {
 		return writeText(out, st, languages[lang])
 	}
+	// A console that cannot be told to obey escape sequences gets the text.
+	restore, err := enableEscapes(out)
+	if err != nil {
+		return writeText(out, st, languages[lang])
+	}
+	defer restore()
 	s := newShow(st, lang, muted)
 	music := newTrack(compose(s.scenes))
 	music.follow(0, false, muted)
