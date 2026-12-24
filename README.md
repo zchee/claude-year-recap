@@ -1,11 +1,13 @@
 # claude-year-recap
 
+[![test](https://github.com/zchee/claude-year-recap/actions/workflows/test.yaml/badge.svg)](https://github.com/zchee/claude-year-recap/actions/workflows/test.yaml)
+
 Plays your [Claude Code](https://claude.com/claude-code) **Year Recap** in the terminal.  
 Seven full-screen animated scenes with music, about 72 seconds, built from the sessions that Claude Code keeps on
 your machine.  
 It shows your prompts, your longest streak, your busiest weekday and hour, your favorite model, your tokens and
 tool calls, and your longest conversation.  
-The same totals are available as text, JSON, PNG pictures and a WAV file.
+The same totals are available as text, JSON, PNG pictures, a card and a GIF to share, and a WAV file.
 
 <p align="center">
   <img src=".github/assets/recap.gif" width="910" alt="The seven scenes of a 2026 Year Recap: the title, 12,665 prompts, 48 days in a row, the favorite model, 327.0 billion tokens, the longest conversation and See you in 2027">
@@ -20,8 +22,9 @@ The same totals are available as text, JSON, PNG pictures and a WAV file.
 ## Run it
 
 It needs [Go](https://go.dev/dl/) 1.27 or later and a terminal with true color, at least 56 columns by 16
-rows. A smaller terminal, or output that is not a terminal, gets the recap as text. It is developed on macOS
-and builds for Linux and Windows, where it has not been tested.
+rows. A smaller terminal, or output that is not a terminal, gets the recap as text. It is developed on macOS.
+The tests run on macOS, Linux and Windows. On Linux the animation has been run on a machine without a sound
+server, so its sound there is untested; on Windows the animation has not been run on a real console.
 
 ### With `go run`
 
@@ -81,6 +84,29 @@ opens a window for it; otherwise it gives you the command to run.
 | `m` | Music off and on |
 | `l` | Next language: English, Chinese, Japanese, Korean, German, French, Spanish |
 
+## Share it
+
+One picture of the whole year, 1200 by 630 pixels, the size of a link preview:
+
+```sh
+go run github.com/zchee/claude-year-recap@latest -card recap.png
+```
+
+<p align="center">
+  <img src=".github/assets/card.png" width="600" alt="A card that reads: Claude Code, 2026 Year Recap, Marathon runner, the number of prompts, 48 days in a row, Opus 5.5, 327.0 billion tokens">
+</p>
+
+A silent animation of about 30 seconds, a few megabytes, like the one at the top of this page:
+
+```sh
+go run github.com/zchee/claude-year-recap@latest -gif recap.gif
+```
+
+Both follow `-lang` and `-year`. The card and the last scene carry a title that your year earned:
+*Marathon runner* for 30 days in a row or more, else *Night owl* or *Early bird* for your busiest hour, else
+*Weekend builder*, else *Steady builder*. What the pictures show is listed under
+[Privacy and disclaimer](#privacy-and-disclaimer); look before you post.
+
 ## Flags
 
 Output of `go run github.com/zchee/claude-year-recap@latest --help`:
@@ -89,8 +115,12 @@ Output of `go run github.com/zchee/claude-year-recap@latest --help`:
 Usage of claude-year-recap:
   -cache
     	save the totals in the user cache directory and reuse them for 24 hours; without it the totals are computed on every run and not saved
+  -card file
+    	write the whole year as one PNG picture to share, to this file
   -claude-dir directory
     	Claude Code configuration directory (default: $CLAUDE_CONFIG_DIR, else ~/.claude)
+  -gif file
+    	write a short silent animation of the recap to this GIF file
   -json
     	print the totals as JSON
   -lang string
@@ -109,7 +139,7 @@ Usage of claude-year-recap:
     	year to recap (default: the current year)
 ```
 
-- `-snapshot` and `-music` take a path; give an absolute one when you run from another directory.
+- `-card`, `-gif`, `-snapshot` and `-music` take a path; give an absolute one when you run from another directory.
 - `-lang zh` is Simplified Chinese.
 - `-json` prints every total, including prompts by day and by hour.
 
@@ -128,7 +158,8 @@ Usage of claude-year-recap:
   `-claude-dir`): `history.jsonl`, the session transcripts in `projects/`, and `stats-cache.json`. It never
   changes or deletes them.
 - **Writes nothing by default.** A file is written only when you pass a flag that asks for one:
-  `-snapshot` (PNG pictures), `-music` (a WAV file), or `-cache` (the totals, as JSON readable only by you,
+  `-card` (one PNG), `-gif` (an animation), `-snapshot` (PNG pictures), `-music` (a WAV file), or `-cache`
+  (the totals, as JSON readable only by you,
   in your user cache directory under `claude-year-recap/`, reused for 24 hours).
 - **The output holds totals, not content.** No prompt text, no response text, no folder names and no paths
   appear in the animation, the text, the JSON, the pictures or the cache. Model names and tool names do,
