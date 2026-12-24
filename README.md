@@ -7,6 +7,11 @@ It shows your prompts, your longest streak, your busiest weekday and hour, your 
 tool calls, and your longest conversation.  
 The same totals are available as text, JSON, PNG pictures and a WAV file.
 
+<p align="center">
+  <img src=".github/assets/recap.gif" width="910" alt="The seven scenes of a 2026 Year Recap: the title, 12,665 prompts, 48 days in a row, the favorite model, 327.0 billion tokens, the longest conversation and See you in 2027">
+</p>
+<p align="center"><sub>The author's own 2026, cut to 30 seconds. The real one runs for 72, with music.</sub></p>
+
 > [!IMPORTANT]
 > **Your data stays on your machine.** This program reads your local Claude Code files and sends nothing
 > anywhere: no upload, no telemetry, no analytics, no update check. It is **unofficial** and comes with **no
