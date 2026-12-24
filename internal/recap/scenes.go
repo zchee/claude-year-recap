@@ -402,6 +402,7 @@ func scenes(st *Stats, l *language) []scene {
 		scene{
 			name: "end", kicker: l.end, seconds: 10,
 			headline: fmt.Sprintf(l.seeYou, st.Year+1),
+			notes:    []string{l.titles[st.title()]},
 			draw: func(c *canvas, t float64) {
 				night(c, t, violet)
 				cx, cy, r := c.center()

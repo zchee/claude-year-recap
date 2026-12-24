@@ -26,6 +26,7 @@ import (
 	json "encoding/json/v2"
 	"flag"
 	"fmt"
+	"image/png"
 	"io"
 	"os"
 	"path/filepath"
@@ -56,6 +57,8 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	asJSON := fl.Bool("json", false, "print the totals as JSON")
 	asText := fl.Bool("text", false, "print the recap as text (the default when stdout is not a terminal)")
 	snapshot := fl.String("snapshot", "", "write one PNG per scene to this `directory`")
+	cardFile := fl.String("card", "", "write the whole year as one PNG picture to share, to this `file`")
+	gifFile := fl.String("gif", "", "write a short silent animation of the recap to this GIF `file`")
 	langTag := fl.String("lang", "", "language of the recap: "+languageCodes()+" (default: the language of the locale)")
 	mute := fl.Bool("mute", false, "start without music; the M key turns it on")
 	music := fl.String("music", "", "write the music to this WAV `file`")
@@ -96,12 +99,22 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	switch {
 	case *snapshot != "":
 		return writeSnapshots(*snapshot, st, l)
+	case *cardFile != "":
+		return writeFile(*cardFile, func(w io.Writer) error { return png.Encode(w, card(st, l)) })
+	case *gifFile != "":
+		return writeFile(*gifFile, func(w io.Writer) error { return writeGIF(w, st, l) })
 	case *music != "":
 		return writeFile(*music, func(w io.Writer) error { return writeWAV(w, compose(scenes(st, l))) })
 	case *asText || !term.IsTerminal(int(os.Stdout.Fd())) || !term.IsTerminal(int(os.Stdin.Fd())):
 		return writeText(stdout, st, l)
 	default:
-		return play(ctx, os.Stdin, os.Stdout, st, lang, *mute)
+		if err := play(ctx, os.Stdin, os.Stdout, st, lang, *mute); err != nil {
+			return err
+		}
+		// Only here, after the animation, and not on stdout: text and JSON
+		// output stay what a program can read.
+		_, err := fmt.Fprintln(stderr, l.share)
+		return err
 	}
 }
 

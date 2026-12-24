@@ -66,7 +66,9 @@ type language struct {
 	deletedCalls   counted
 	longest        counted // Headline.
 	longestPrompts counted
-	seeYou         string // Headline: next year.
+	seeYou         string    // Headline: next year.
+	titles         [5]string // What kind of user the year shows, in the order of the title constants.
+	share          string    // Printed after the animation: how to get a picture of it.
 }
 
 // unit is a large round number and its name.
@@ -106,6 +108,8 @@ var languages = map[string]*language{
 			"Your longest conversation, with %s prompt", "Your longest conversation, with %s prompts",
 		},
 		seeYou: "See you\nin %d",
+		titles: [...]string{"Marathon runner", "Night owl", "Early bird", "Weekend builder", "Steady builder"},
+		share:  "To share it, run again with -card FILE (one picture) or -gif FILE (an animation).",
 	},
 	"zh": {
 		font: "zh_hans", thousands: ",", decimal: ".",
@@ -132,6 +136,8 @@ var languages = map[string]*language{
 		deleted: "仅统计已保存的会话。已删除的会话中至少", deletedCalls: always("还有 %s 次工具调用"),
 		longest: always("持续\n%s 天"), longestPrompts: always("你最长的一次对话，共 %s 条提示"),
 		seeYou: "%d 年\n再见",
+		titles: [...]string{"马拉松选手", "夜猫子", "早起的鸟儿", "周末建造者", "稳健的建造者"},
+		share:  "想分享的话，请加上 -card FILE（一张图片）或 -gif FILE（动画）再运行一次。",
 	},
 	"ja": {
 		font: "ja", thousands: ",", decimal: ".",
@@ -158,6 +164,8 @@ var languages = map[string]*language{
 		deleted: "保存済みのセッションのみ。削除済みの分に、少なくとも", deletedCalls: always("あと%s回のツール呼び出しがありました"),
 		longest: always("%s日間\n続いた会話"), longestPrompts: always("いちばん長い会話で、%sプロンプト"),
 		seeYou: "%d年も\nよろしく",
+		titles: [...]string{"マラソンランナー", "夜型", "朝型", "週末ビルダー", "コツコツ型"},
+		share:  "共有するには、-card FILE（1枚の画像）か -gif FILE（アニメーション）を付けてもう一度実行してください。",
 	},
 	"ko": {
 		font: "ko", thousands: ",", decimal: ".",
@@ -184,6 +192,8 @@ var languages = map[string]*language{
 		deleted: "저장된 세션만 집계. 삭제된 세션에 최소", deletedCalls: always("%s회의 도구 호출이 더 있었습니다"),
 		longest: always("%s일간\n이어진 대화"), longestPrompts: always("가장 긴 대화, 프롬프트 %s개"),
 		seeYou: "%d년에\n만나요",
+		titles: [...]string{"마라토너", "올빼미형", "아침형", "주말 빌더", "꾸준형"},
+		share:  "공유하려면 -card FILE(이미지 한 장) 또는 -gif FILE(애니메이션)을 붙여 다시 실행하세요.",
 	},
 	"de": {
 		font: "latin", thousands: ".", decimal: ",",
@@ -215,6 +225,8 @@ var languages = map[string]*language{
 			"Deine längste Unterhaltung, mit %s Prompt", "Deine längste Unterhaltung, mit %s Prompts",
 		},
 		seeYou: "Bis\n%d",
+		titles: [...]string{"Marathonläufer", "Nachteule", "Frühaufsteher", "Wochenendbastler", "Stetiger Baumeister"},
+		share:  "Zum Teilen noch einmal mit -card FILE (ein Bild) oder -gif FILE (eine Animation) starten.",
 	},
 	"fr": {
 		font: "latin", thousands: " ", decimal: ",", zeroIsOne: true,
@@ -252,6 +264,8 @@ var languages = map[string]*language{
 			"Votre plus longue conversation, avec %s prompt", "Votre plus longue conversation, avec %s prompts",
 		},
 		seeYou: "Rendez-vous\nen %d",
+		titles: [...]string{"Marathonien", "Oiseau de nuit", "Lève-tôt", "Bâtisseur du week-end", "Bâtisseur régulier"},
+		share:  "Pour le partager, relancez avec -card FILE (une image) ou -gif FILE (une animation).",
 	},
 	"es": {
 		font: "latin", thousands: ".", decimal: ",",
@@ -283,6 +297,8 @@ var languages = map[string]*language{
 			"Tu conversación más larga, con %s prompt", "Tu conversación más larga, con %s prompts",
 		},
 		seeYou: "Nos vemos\nen %d",
+		titles: [...]string{"Maratonista", "Búho nocturno", "Madrugador", "Constructor de fin de semana", "Constructor constante"},
+		share:  "Para compartirlo, ejecútalo de nuevo con -card FILE (una imagen) o -gif FILE (una animación).",
 	},
 }
 

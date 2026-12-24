@@ -235,9 +235,12 @@ func (p *painter) frame(c *canvas, left, top int) []byte {
 	return b
 }
 
+// A cell of a picture is this many pixels.
+const cellWidth, cellHeight = 7, 14
+
 // picture renders c as an image, with text in the letters of font.
 func (c *canvas) picture(font map[rune]bitmap) *image.RGBA {
-	const cw, ch = 7, 14
+	const cw, ch = cellWidth, cellHeight
 	img := image.NewRGBA(image.Rect(0, 0, c.cols*cw, c.rows*ch))
 	fill := func(x0, y0, w, h int, v rgb8) {
 		for y := y0; y < y0+h; y++ {

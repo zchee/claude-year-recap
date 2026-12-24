@@ -48,7 +48,9 @@ needs true color and at least 56 columns by 16 rows; a smaller one gets the text
 |---|---|
 | `-text` | The recap as text; also the default without a terminal |
 | `-json` | Every total, including prompts by day and hour |
-| `-snapshot DIR` | One PNG per scene, for sharing |
+| `-card FILE` | The whole year as one PNG of 1200 by 630 pixels, for sharing |
+| `-gif FILE` | A silent animation of about 30 seconds, for sharing |
+| `-snapshot DIR` | One PNG per scene |
 | `-music FILE` | The music as a WAV file |
 | `-mute` | Start without music |
 | `-year N` | Another year; the default is the current one |
