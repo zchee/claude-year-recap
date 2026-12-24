@@ -30,6 +30,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"time"
 
 	"golang.org/x/term"
@@ -61,9 +62,14 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	gifFile := fl.String("gif", "", "write a short silent animation of the recap to this GIF `file`")
 	langTag := fl.String("lang", "", "language of the recap: "+languageCodes()+" (default: the language of the locale)")
 	mute := fl.Bool("mute", false, "start without music; the M key turns it on")
+	showVersion := fl.Bool("version", false, "print the version and exit")
 	music := fl.String("music", "", "write the music to this WAV `file`")
 	dir := fl.String("claude-dir", "", "Claude Code configuration `directory` (default: $CLAUDE_CONFIG_DIR, else ~/.claude)")
 	if err := fl.Parse(args); err != nil {
+		return err
+	}
+	if *showVersion {
+		_, err := fmt.Fprintln(stdout, "claude-year-recap", buildVersion())
 		return err
 	}
 	if fl.NArg() > 0 {
@@ -116,6 +122,23 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		_, err := fmt.Fprintln(stderr, l.share)
 		return err
 	}
+}
+
+// version is the release that a downloaded program was built from. The
+// release build sets it; a program built by the go command knows its own.
+var version string
+
+// buildVersion returns the version of the running program: the release it was
+// built from, else what the go command recorded, which is a version for
+// "go run module@version" and a commit for a build in a checkout.
+func buildVersion() string {
+	if version != "" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return info.Main.Version
+	}
+	return "devel"
 }
 
 // claudeDir returns the configuration directory that Claude Code itself uses.

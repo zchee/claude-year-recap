@@ -119,6 +119,31 @@ func TestRunOnSavedSessions(t *testing.T) {
 	}
 }
 
+func TestVersion(t *testing.T) {
+	tests := map[string]struct {
+		release string
+		want    string
+	}{
+		"success: a release build names its release": {"v1.2.3", "claude-year-recap v1.2.3\n"},
+		// A test binary has no version of its own.
+		"success: another build still names something": {"", "claude-year-recap devel\n"},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			defer func(v string) { version = v }(version)
+			version = tt.release
+			var out, errs bytes.Buffer
+			// No configuration directory: the version must not need one.
+			if err := Run(t.Context(), []string{"-version", "-claude-dir", filepath.Join(t.TempDir(), "none")}, &out, &errs); err != nil {
+				t.Fatal(err)
+			}
+			if got := out.String(); got != tt.want {
+				t.Errorf("-version printed %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 // The totals come from private files, so a run leaves a copy of them behind
 // only when -cache asks for one.
 func TestRunSavesTotalsOnlyWithCache(t *testing.T) {

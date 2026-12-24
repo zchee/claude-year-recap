@@ -151,6 +151,8 @@ Usage of claude-year-recap:
     	write one PNG per scene to this directory
   -text
     	print the recap as text (the default when stdout is not a terminal)
+  -version
+    	print the version and exit
   -year int
     	year to recap (default: the current year)
 ```
