@@ -16,10 +16,108 @@ package recap
 
 import (
 	"bytes"
+	"image"
+	"image/gif"
+	"image/png"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
+
+// Every kind of output, from the saved sessions in testdata to the file or
+// text a user gets. The sessions are small, in the format Claude Code writes.
+func TestRunOnSavedSessions(t *testing.T) {
+	open := func(t *testing.T, path string) *os.File {
+		f, err := os.Open(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { f.Close() })
+		return f
+	}
+	tests := map[string]struct {
+		args  func(out string) []string
+		check func(t *testing.T, out, stdout string)
+	}{
+		"success: text": {
+			func(string) []string { return []string{"-text"} },
+			func(t *testing.T, _, stdout string) {
+				for _, want := range []string{"2026 Year Recap", "105 prompts", "Opus 5.6", "25 tool calls", "See you in 2027"} {
+					if !strings.Contains(stdout, want) {
+						t.Errorf("the text has no %q:\n%s", want, stdout)
+					}
+				}
+			},
+		},
+		"success: JSON": {
+			func(string) []string { return []string{"-json"} },
+			func(t *testing.T, _, stdout string) {
+				for _, want := range []string{`"prompts": 105`, `"tool_calls": 25`, `"subagents": 6`, `"skipped_files": 0`} {
+					if !strings.Contains(stdout, want) {
+						t.Errorf("the JSON has no %s:\n%s", want, stdout)
+					}
+				}
+			},
+		},
+		"success: card": {
+			func(out string) []string { return []string{"-card", filepath.Join(out, "card.png")} },
+			func(t *testing.T, out, _ string) {
+				img, err := png.Decode(open(t, filepath.Join(out, "card.png")))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got, want := img.Bounds(), image.Rect(0, 0, cardWidth, cardHeight); got != want {
+					t.Errorf("the card is %v, want %v", got, want)
+				}
+			},
+		},
+		"success: animation": {
+			func(out string) []string { return []string{"-gif", filepath.Join(out, "recap.gif")} },
+			func(t *testing.T, out, _ string) {
+				g, err := gif.DecodeAll(open(t, filepath.Join(out, "recap.gif")))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(g.Image) < 100 {
+					t.Errorf("the animation has %d frames, want at least 100", len(g.Image))
+				}
+			},
+		},
+		"success: pictures": {
+			func(out string) []string { return []string{"-snapshot", filepath.Join(out, "pictures")} },
+			func(t *testing.T, out, _ string) {
+				files, err := filepath.Glob(filepath.Join(out, "pictures", "*.png"))
+				if err != nil || len(files) != 7 {
+					t.Errorf("pictures: %q, %v; want 7", files, err)
+				}
+			},
+		},
+		"success: music": {
+			func(out string) []string { return []string{"-music", filepath.Join(out, "music.wav")} },
+			func(t *testing.T, out, _ string) {
+				b, err := os.ReadFile(filepath.Join(out, "music.wav"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(b) < 1<<20 || string(b[:4]) != "RIFF" || string(b[8:12]) != "WAVE" {
+					t.Errorf("the music is %d bytes and starts with %q, want a WAV file", len(b), b[:min(len(b), 12)])
+				}
+			},
+		},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			out := t.TempDir()
+			var stdout, stderr bytes.Buffer
+			args := append([]string{"-year", "2026", "-lang", "en", "-claude-dir", filepath.Join("testdata", "claude")}, tt.args(out)...)
+			if err := Run(t.Context(), args, &stdout, &stderr); err != nil {
+				t.Fatalf("Run(%q) = %v\n%s", args, err, stderr.String())
+			}
+			tt.check(t, out, stdout.String())
+		})
+	}
+}
 
 // The totals come from private files, so a run leaves a copy of them behind
 // only when -cache asks for one.
