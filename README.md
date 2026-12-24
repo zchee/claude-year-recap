@@ -21,12 +21,28 @@ The same totals are available as text, JSON, PNG pictures, a card and a GIF to s
 
 ## Run it
 
-It needs [Go](https://go.dev/dl/) 1.27 or later and a terminal with true color, at least 56 columns by 16
-rows. A smaller terminal, or output that is not a terminal, gets the recap as text. It is developed on macOS.
+It needs a terminal with true color, at least 56 columns by 16 rows. A smaller terminal, or output that is
+not a terminal, gets the recap as text. It is developed on macOS.
 The tests run on macOS, Linux and Windows. On Linux the animation has been run on a machine without a sound
 server, so its sound there is untested; on Windows the animation has not been run on a real console.
 
+### With one command
+
+On macOS and Linux this downloads the program for your system from the
+[latest release](https://github.com/zchee/claude-year-recap/releases/latest) and starts it. Nothing is
+installed, and no script is run: the file is the program itself.
+
+```sh
+curl -fsSL -o claude-year-recap "https://github.com/zchee/claude-year-recap/releases/latest/download/claude-year-recap-$(uname -s)-$(uname -m)" && chmod +x claude-year-recap && ./claude-year-recap
+```
+
+After that, `./claude-year-recap` starts it again, with any of the [flags](#flags). On Windows, download
+`claude-year-recap-Windows-x86_64.exe` from the same page. Each release lists the SHA-256 of every file in
+`SHA256SUMS`.
+
 ### With `go run`
+
+With [Go](https://go.dev/dl/) 1.27 or later:
 
 ```sh
 go run github.com/zchee/claude-year-recap@latest
