@@ -1,9 +1,13 @@
 name: release
 
+# A version tag publishes a release. Started by hand, the same steps build
+# the files and keep them with the run instead, to try the build before a tag
+# exists: a tag cannot be taken back once the module proxy has seen it.
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -28,9 +32,15 @@ jobs:
       # so that one download command serves every system.
       - name: Build
         run: |
+          version="$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            version="untagged-$(git rev-parse --short HEAD)"
+          fi
           mkdir dist
           while read -r os arch name; do
-            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags='-s -w' -o "dist/claude-year-recap-$name" .
+            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath \
+              -ldflags="-s -w -X github.com/zchee/claude-year-recap/internal/recap.version=$version" \
+              -o "dist/claude-year-recap-$name" .
           done <<'TARGETS'
           darwin arm64 Darwin-arm64
           darwin amd64 Darwin-x86_64
@@ -41,8 +51,19 @@ jobs:
           TARGETS
           cd dist
           sha256sum claude-year-recap-* > SHA256SUMS
+          # The file for this machine must start and know what it is.
+          test "$(./claude-year-recap-Linux-x86_64 -version)" = "claude-year-recap $version"
+
+      - name: Keep the files of a trial build
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          retention-days: 3
 
       - name: Publish
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes dist/*
