@@ -73,17 +73,6 @@ Then ask for it ("show my Claude Code year recap", "今年のClaude Codeの振�
 The animation needs a terminal of its own, which a Claude Code tool call does not have. Inside tmux the skill
 opens a window for it; otherwise it gives you the command to run.
 
-## Keys
-
-| Key | Action |
-|---|---|
-| `Esc`, `q`, `Ctrl-C`, `Ctrl-D` | Quit |
-| `Space`, `p` | Pause and resume, the music too |
-| `Right`, `n`, `Enter` | Next scene |
-| `Left`, `b` | Back to the start of the scene; in its first 2 seconds, the previous scene |
-| `m` | Music off and on |
-| `l` | Next language: English, Chinese, Japanese, Korean, German, French, Spanish |
-
 ## Share it
 
 One picture of the whole year, 1200 by 630 pixels, the size of a link preview:
@@ -106,6 +95,17 @@ Both follow `-lang` and `-year`. The card and the last scene carry a title that 
 *Marathon runner* for 30 days in a row or more, else *Night owl* or *Early bird* for your busiest hour, else
 *Weekend builder*, else *Steady builder*. What the pictures show is listed under
 [Privacy and disclaimer](#privacy-and-disclaimer); look before you post.
+
+## Keys
+
+| Key | Action |
+|---|---|
+| `Esc`, `q`, `Ctrl-C`, `Ctrl-D` | Quit |
+| `Space`, `p` | Pause and resume, the music too |
+| `Right`, `n`, `Enter` | Next scene |
+| `Left`, `b` | Back to the start of the scene; in its first 2 seconds, the previous scene |
+| `m` | Music off and on |
+| `l` | Next language: English, Chinese, Japanese, Korean, German, French, Spanish |
 
 ## Flags
 
