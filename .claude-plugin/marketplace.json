@@ -1,0 +1,18 @@
+{
+  "name": "claude-year-recap",
+  "owner": {
+    "name": "Koichi Shiraishi",
+    "url": "https://github.com/zchee"
+  },
+  "metadata": {
+    "description": "An animated recap of a year of Claude Code use, played in the terminal"
+  },
+  "plugins": [
+    {
+      "name": "year-recap",
+      "source": "./",
+      "description": "Play an animated recap of a year of Claude Code use in the terminal, from the sessions saved on this machine",
+      "category": "productivity"
+    }
+  ]
+}

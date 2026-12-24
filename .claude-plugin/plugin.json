@@ -1,0 +1,23 @@
+{
+  "name": "year-recap",
+  "version": "0.1.0",
+  "description": "Play an animated recap of a year of Claude Code use in the terminal, from the sessions saved on this machine",
+  "author": {
+    "name": "Koichi Shiraishi",
+    "url": "https://github.com/zchee"
+  },
+  "homepage": "https://github.com/zchee/claude-year-recap",
+  "repository": "https://github.com/zchee/claude-year-recap",
+  "license": "Apache-2.0",
+  "keywords": [
+    "recap",
+    "wrapped",
+    "year-in-review",
+    "usage",
+    "statistics",
+    "terminal"
+  ],
+  "skills": [
+    "./skills/claude-year-recap"
+  ]
+}
